@@ -1,8 +1,17 @@
 # SNG Foodie · Joplin
 
-[Open SNG Foodie](https://s-egk.github.io/sng-foodie/)
+[Open the restaurant picker](https://s-egk.github.io/sng-foodie/)
 
-GitHub Pages saves changes per browser. Copy checklist link shares a snapshot of visited dates and added locations. Open it to merge entries. Anyone with the link can read them. No automatic sync or removal propagation. Change diner to rate or vote separately on one device.
+The plain link saves changes on one device. For shared visits, additions, ratings, favorites and votes, use a private Google Sheets invitation. Never commit a live invitation, sheet data or script properties.
+
+## Google Sheets setup
+
+1. In [Apps Script](https://script.google.com/home/start), create a standalone project. Replace Code.gs with the contents of [sheets/Code.gs](sheets/Code.gs) and save.
+2. Deploy → New deployment → Web app. Execute as yourself and choose Anyone for endpoint access. The script checks a private invitation key on every request. Authorize Google Sheets access. Keep the spreadsheet private.
+3. In the script editor choose setup and Run. Follow the spreadsheet link in the execution log. Copy cell A3 of Organizer into a private Discord channel. Use a regular browser for persistent device storage. Every holder of the link can read and change group data. Diner names are labels, not verified identities. Use different names for each person.
+4. Open the link on two devices and join. Import local visits once if desired. Mark a visit and check the second device after 30 seconds or refocus the tab. A stale edit is rejected so you can retry against the updated list. The app refreshes only in visible tabs. Apps Script quotas apply.
+5. Run rotateInvite to revoke the old invitation and copy the replacement from the sheet. Keep Records managed by the app. Leave group returns to the device list. Local ratings and votes are not imported.
+
 
 A group dinner tracker with a directory of 231 candidate locations. Each branch has a unique number. Check seating and menu details before visiting. The directory is a December 2026 snapshot, not a live restaurant feed.
 

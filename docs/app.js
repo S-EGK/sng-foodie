@@ -57,6 +57,7 @@ function render(){
 }
 function fail(e){$('notice').textContent='Could not complete that action. '+e.message;render();alert($('notice').textContent)}
 async function write(key,value){
+ if(cloud)return cloud(key,value);
  if(demo){const next={...state,[key]:value};localStorage.setItem('sngFoodieV1',JSON.stringify(next));state=next;render()}
  else await store(key,value);
 }
@@ -149,7 +150,7 @@ function enablePages(){
  $('app').hidden=false;render();
 }
 async function start(){
- if(demo)return enablePages();
+ if(demo){enablePages();activateSync();return}
  const config=await (await fetch('/__/firebase/init.json')).json();
  const root='https://www.gstatic.com/firebasejs/13.5.1/firebase-';
  const [core,A,F]=await Promise.all(['app','auth','firestore'].map(x=>import(root+x+'.js')));
