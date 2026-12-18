@@ -2,7 +2,7 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const els={},events={};
 const context={events,location:{hostname:'localhost'},localStorage:{getItem:()=>null,setItem(){}},confirm:()=>true,
  document:{getElementById:id=>els[id]??={value:''},addEventListener:(k,v)=>events[k]=v},assert,console};
-vm.runInNewContext(['public/data.js','public/app.js'].map(f=>fs.readFileSync(f,'utf8')).join('\n')+`
+vm.runInNewContext(['docs/data.js','docs/app.js'].map(f=>fs.readFileSync(f,'utf8')).join('\n')+`
 assert.equal(rows.length,231);
 assert.equal(new Set(rows.map(r=>r.id)).size,231);
 $('skip').checked=true;render();assert.equal(pool.length,177);

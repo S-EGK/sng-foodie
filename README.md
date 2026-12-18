@@ -1,12 +1,16 @@
-# Table Club · Joplin
+# SNG Foodie · Joplin
 
-A private group dinner tracker with a directory of 231 candidate locations. Each branch has a unique number. Check seating and menu details before visiting. The directory is a December 2026 snapshot, not a live restaurant feed.
+[Open SNG Foodie](https://s-egk.github.io/sng-foodie/)
+
+GitHub Pages saves changes per browser. Copy checklist link shares a snapshot of visited dates and added locations. Open it to merge entries. Anyone with the link can read them. No automatic sync or removal propagation. Change diner to rate or vote separately on one device.
+
+A group dinner tracker with a directory of 231 candidate locations. Each branch has a unique number. Check seating and menu details before visiting. The directory is a December 2026 snapshot, not a live restaurant feed.
 
 ## Preview on Ubuntu
 
-Run `python3 -m http.server 8000 --bind 127.0.0.1 --directory public` from this folder and open http://localhost:8000. Local visits stay in this browser and do not migrate to the shared list. Run `node test.cjs` for the offline logic checks.
+Run `python3 -m http.server 8000 --bind 127.0.0.1 --directory docs` from this folder and open http://localhost:8000. Local visits stay in this browser and do not migrate to the shared list. Run `node test.cjs` for the offline logic checks.
 
-## Set up the shared list once
+## Optional separate Firebase hosting for automatic sync
 
 1. Create a new Firebase project at https://console.firebase.google.com/ and register a Web app. Skip Analytics if you don't need it. Use the default Hosting site. No credentials belong in this repository.
 2. In Authentication → Sign-in method, enable Google and select the support email. Check that the project's web.app domain is authorized in Authentication settings.

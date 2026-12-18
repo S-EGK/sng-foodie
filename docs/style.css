@@ -24,3 +24,4 @@ dialog{width:min(440px,94%)}dialog::backdrop{background:#051a17aa}
 #chosen article,#poll article{margin-top:12px;border:2px solid #d59833}
 #poll button{width:100%;text-align:left;margin-top:6px}
 #notice{white-space:pre-line}
+[hidden]{display:none!important}

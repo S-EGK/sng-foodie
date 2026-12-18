@@ -1,7 +1,7 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const demo=['localhost','127.0.0.1',''].includes(location.hostname);
+const demo=!/(^|[.])(web[.]app|firebaseapp[.]com)$/.test(location.hostname);
 let state={},uid='local',person='You',chosen='',rows=[],pool=[],store;
 const visit=id=>state['visit_'+id]?.date||'';
 const mine=id=>state['review_'+id+'_'+uid]||{};
@@ -57,7 +57,7 @@ function render(){
 }
 function fail(e){$('notice').textContent='Could not complete that action. '+e.message;render();alert($('notice').textContent)}
 async function write(key,value){
- if(demo){const next={...state,[key]:value};localStorage.setItem('tableClub',JSON.stringify(next));state=next;render()}
+ if(demo){const next={...state,[key]:value};localStorage.setItem('sngFoodieV1',JSON.stringify(next));state=next;render()}
  else await store(key,value);
 }
 function review(id,patch){
@@ -107,11 +107,49 @@ $('form').onsubmit=async e=>{
  $('search').value=item.id;$('filter').value=$('cuisine').value='';$('skip').checked=false;chosen='';render();
  }catch(err){fail(err)}
 };
-async function start(){
- if(demo){
- $('mode').textContent='Local preview';$('notice').textContent='Changes stay in this browser. Open the deployed Firebase link for group sharing.';
- state=JSON.parse(localStorage.getItem('tableClub')||'{}');$('app').hidden=false;render();return;
+function enablePages(){
+ const key='sngFoodieV1';
+ const profile=()=>{
+   const n=prompt('Diner name for ratings and voting on this device',person)?.trim().slice(0,40);
+   if(n){localStorage.setItem('sngDiner',n);setPerson(n);render()}
+ };
+ function setPerson(n){person=n;uid=encodeURIComponent(n.toLowerCase());$('mode').textContent=n+' · This device'}
+ setPerson(localStorage.getItem('sngDiner')||'You');
+ $('profile').onclick=profile;$('sharing').hidden=false;
+ $('notice').textContent='Saved on this device. Share visits and new places with a checklist link. Ratings, reviews and votes stay here.';
+ state=JSON.parse(localStorage.getItem(key)||'{}');
+ $('share').onclick=async()=>{
+   try{
+    const data=Object.values(state).filter(v=>v.kind==='place'||(v.kind==='visit'&&v.date)).map(v=>v.kind==='place'?[v.id,v.name,v.address,v.cuisine,v.meal]:[v.id,v.date]);
+    const url=location.href.split('#')[0]+'#list='+encodeURIComponent(JSON.stringify(data));
+    await navigator.clipboard.writeText(url);
+    $('notice').textContent='Copied a snapshot of visits and added places. Anyone with the link can read it. Send a new link after edits.'+(url.length>1900?' This link may exceed Discord’s message limit.':'');
+   }catch{alert('Clipboard access unavailable. Open in your regular browser and try again.')}
+ };
+ if(location.hash?.startsWith('#list=')){
+  try{
+   const incoming=JSON.parse(decodeURIComponent(location.hash.slice(6)));
+   if(!Array.isArray(incoming)||incoming.some(r=>!Array.isArray(r)||![2,5].includes(r.length)||r.some(x=>typeof x!=='string'||x.length>160)||!/^\d{1,6}\.\d{3,8}$/.test(r[0])||(r.length===2?!/^\d{4}-\d{2}-\d{2}$/.test(r[1]):r[0].split('.')[1].length<4)))throw Error();
+   const next={...state};
+   for(const [id,name,address,cuisine,meal] of incoming.filter(r=>r.length===5)){
+    const k='place_'+id;
+    if(next[k]&&(next[k].name!==name||next[k].address!==address))throw Error();
+    next[k]={kind:'place',id,name,address,cuisine,meal};
+   }
+   for(const [id,date] of incoming.filter(r=>r.length===2)){
+    if(!seed.some(r=>r.id===id)&&!next['place_'+id])throw Error();
+    next['visit_'+id]={kind:'visit',id,date};
+   }
+   if(confirm('Merge '+incoming.length+' shared entries into this browser? Existing visit dates for matching places will be updated.')){
+    localStorage.setItem(key,JSON.stringify(next));state=next;
+   }
+  }catch{alert('Invalid checklist or conflicting restaurant IDs. No changes made.')}
+  history.replaceState(null,'',location.pathname);
  }
+ $('app').hidden=false;render();
+}
+async function start(){
+ if(demo)return enablePages();
  const config=await (await fetch('/__/firebase/init.json')).json();
  const root='https://www.gstatic.com/firebasejs/13.5.1/firebase-';
  const [core,A,F]=await Promise.all(['app','auth','firestore'].map(x=>import(root+x+'.js')));
