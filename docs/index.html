@@ -8,15 +8,18 @@
 <div id="app" hidden>
 <section id="sharing" hidden><button id="share">Copy checklist link</button><button id="profile">Change diner</button></section>
 <header><small>JOPLIN &amp; NEARBY</small><h1>Where to tonight?</h1>
-<div id="progress"></div><progress id="meter" value="0" max="231"></progress>
+<div id="progress"></div><progress id="meter" value="0" max="339"></progress>
 <section><button id="draw">Surprise me</button><button id="vote">Start a vote</button></section>
 </header>
 <div id="chosen" aria-live="polite"></div><div id="poll"></div>
 <section><h2>Our list</h2><button id="add">＋ Add restaurant</button></section>
 <input id="search" type="search" placeholder="Search a place, town, dish or ID" aria-label="Search">
 <section><select id="cuisine" aria-label="Cuisine"></select><select id="filter" aria-label="Show"><option value="">All visits</option><option value="new">Unvisited</option><option value="done">Visited</option><option value="star">Favorites</option><option value="top">Top rated</option></select></section>
+<section class="menus"><label>Service<select id="service"><option value="">All service types</option><option value="dine">Dine-in available</option><option value="pickup">Takeout available</option><option value="only">Takeout only</option><option value="both">Dine-in &amp; takeout</option><option value="unknown">Unconfirmed</option></select></label>
+<label>Menu<select id="diet"></select></label></section>
 <section><label><input type="checkbox" id="skip"> Skip fast food</label><span id="total"></span></section>
-<p>Draws use the search, cuisine and fast food filters. Only unvisited spots qualify. Check menus and seating before you go.</p>
+<p>Search, cuisine, service and menu filters apply to the list, random picks and new votes. Draws exclude visited places.
+</p><details><summary>How menu filters work</summary><p>These are likely meal options at mixed-menu restaurants. Seafood dishes looks for fish or shellfish. Pescatarian includes seafood and vegetarian meals. Vegetarian may include eggs or dairy. Vegan excludes animal products. No red meat includes poultry, seafood and meatless options. Beef, pork, lamb and goat count as red meat.</p><p>Takeout includes carryout and drive-through. Missing tags mean we lack information. Check ingredients and service with the restaurant.</p></details><p></p>
 <main id="cards"></main>
 </div>
 <dialog id="editor"><form id="form">
@@ -24,8 +27,8 @@
 <label>Name<input required maxlength="90" name="name"></label>
 <label>Street address and town<input required maxlength="150" name="address"></label>
 <label>Cuisine or new category<input required maxlength="55" name="cuisine" list="types"></label><datalist id="types"></datalist>
-<label>Meal without red meat<input required maxlength="90" name="meal"></label>
-<label><input type="checkbox" required> Has sit-down seating</label>
+<label>Example dish (optional)<input maxlength="90" name="meal"></label>
+<label>Service<select id="serviceType" name="service"></select></label><fieldset><legend>Available meals · select all that apply</legend><div id="tags"></div></fieldset>
 <label><input type="checkbox" name="fast"> Fast food</label>
 <section><button type="button" id="cancel">Cancel</button><button>Save place</button></section>
 </form></dialog>

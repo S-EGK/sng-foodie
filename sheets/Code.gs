@@ -26,7 +26,7 @@ function allowed(k,v){
   if(v.kind==='poll')return k==='poll'&&str(v.round,60)&&Array.isArray(v.ids)&&[2,3].includes(v.ids.length)&&v.ids.every(id)&&new Set(v.ids).size===v.ids.length;
   if(!id(v.id))return false;
   if(v.kind==='visit')return k==='visit_'+v.id&&typeof v.date==='string'&&(!v.date||/^\d{4}-\d{2}-\d{2}$/.test(v.date));
-  if(v.kind==='place')return k==='place_'+v.id&&v.id.split('.')[1].length>=4&&str(v.name,90)&&str(v.cuisine,55)&&str(v.address,150)&&str(v.meal,90);
+  if(v.kind==='place')return k==='place_'+v.id&&v.id.split('.')[1].length>=4&&str(v.name,90)&&str(v.cuisine,55)&&str(v.address,150)&&typeof v.meal==='string'&&v.meal.length<=90&&(!v.tags||Array.isArray(v.tags));
   if(!str(v.uid,400)||!/^[a-zA-Z0-9%_.!~*'()-]+$/.test(v.uid))return false;
   if(v.kind==='review')return k==='review_'+v.id+'_'+v.uid&&[null,0,1,2,3,4,5].includes(v.rating)&&typeof v.star==='boolean'&&str(v.author,80)&&typeof v.note==='string'&&v.note.length<=500;
   return v.kind==='ballot'&&k==='ballot_'+v.uid&&str(v.round,60);

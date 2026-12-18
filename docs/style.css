@@ -25,3 +25,10 @@ dialog{width:min(440px,94%)}dialog::backdrop{background:#051a17aa}
 #poll button{width:100%;text-align:left;margin-top:6px}
 #notice{white-space:pre-line}
 [hidden]{display:none!important}
+.menus label{flex:1 1 190px;gap:4px;font-size:14px;font-weight:600}
+.menus select,#serviceType{width:100%;font-size:16px;font-weight:400}
+.badges,#tags{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.badges strong,.badges span{font:600 12px/1.45 system-ui;border-radius:9px;padding:4px 8px;border:1px solid var(--line)}
+.badges strong{background:#d8eee2;color:#123f35}
+fieldset{border:1px solid var(--line);border-radius:12px;margin:14px 0}
+#tags label{flex:1 1 135px;font-size:14px}

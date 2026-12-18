@@ -13,7 +13,7 @@ The plain link saves changes on one device. For shared visits, additions, rating
 5. Run rotateInvite to revoke the old invitation and copy the replacement from the sheet. Keep Records managed by the app. Leave group returns to the device list. Local ratings and votes are not imported.
 
 
-A group dinner tracker with a directory of 231 candidate locations. Each branch has a unique number. Check seating and menu details before visiting. The directory is a December 2026 snapshot, not a live restaurant feed.
+A group dinner tracker with a directory of 339 candidate locations. Each branch has a unique number. Check seating and menu details before visiting. The directory is a December 2026 snapshot, not a live restaurant feed.
 
 ## Preview on Ubuntu
 

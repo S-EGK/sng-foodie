@@ -16,11 +16,33 @@ function sample(list,n,avoid){
  return result;
 }
 function localDate(){const d=new Date();return new Date(+d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
+const services={both:'Dine-in & takeout',only:'Takeout only',pickup:'Takeout · seating unknown',dine:'Dine-in · takeout unknown',inside:'Dine-in only',unknown:'Service unconfirmed'};
+const diets={meat:'Meat (red meat or poultry)',red:'Red meat',poultry:'Poultry',free:'No red meat',sea:'Seafood dishes',pesc:'Pescatarian',veg:'Vegetarian',vegan:'Vegan'};
+function menuTags(r){
+ const tags=new Set(Array.isArray(r.tags)?r.tags.filter(t=>Object.hasOwn(diets,t)):[]);
+ if(tags.has('vegan'))tags.add('veg');
+ if(tags.has('veg')||tags.has('sea'))tags.add('pesc');
+ if(tags.has('pesc')||tags.has('poultry'))tags.add('free');
+ if(tags.has('poultry')||tags.has('red'))tags.add('meat');
+ return tags;
+}
+function matchesMenu(r,service,diet){
+ const s=r.service||'unknown';
+ return (!service||(service==='dine'?['both','dine','inside'].includes(s):service==='pickup'?['both','pickup','only'].includes(s):s===service))&&(!diet||menuTags(r).has(diet));
+}
+function menuSummary(r){
+ const tags=menuTags(r),labels=['red','poultry','sea','veg','vegan'].filter(t=>tags.has(t));
+ if(tags.has('free')&&!labels.some(t=>t!=='red'))labels.push('free');
+ return '<div class="badges"><strong>'+esc(services[r.service]||services.unknown)+'</strong>'+labels.map(t=>'<span>'+diets[t]+'</span>').join('')+(!labels.length?'<span>Menu unconfirmed</span>':'')+'</div>';
+}
+$('diet').innerHTML='<option value="">All menu options</option>'+Object.entries(diets).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('');
+$('serviceType').innerHTML=['unknown','both','only','inside','pickup','dine'].map(k=>'<option value="'+k+'">'+services[k]+'</option>').join('');
+$('tags').innerHTML=['red','poultry','sea','veg','vegan','free'].map(k=>'<label><input type="checkbox" name="'+k+'">'+diets[k]+'</label>').join('');
 function card(r){
  const {id,name,address,cuisine,meal}=r,x=mine(id),date=visit(id),score=average(id);
  return `<article data-id="${esc(id)}"><b>${esc(id)} &nbsp; / &nbsp; ${esc(cuisine)}</b>
  <h3>${esc(name)}</h3><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(name+' '+address)}">${esc(address)} ↗</a>
- <p>Try · ${esc(meal)}</p><section><label><input type="checkbox" data-field="visit" ${date?'checked':''}>Visited</label>
+ ${menuSummary(r)}${meal&&!$("diet").value?'<p>Menu example · '+esc(meal)+'</p>':''}<section><label><input type="checkbox" data-field="visit" ${date?'checked':''}>Visited</label>
  <button data-act="star" aria-pressed="${!!x.star}">${x.star?'★ Saved':'☆ Favorite'}</button></section>
  ${date?'<label>Group visit<input type="date" data-field="date" max="'+localDate()+'" value="'+esc(date)+'"></label>':''}
  <section><label>My rating<select data-field="rating"><option value="">Unrated</option>${[0,1,2,3,4,5].map(i=>`<option value="${i}" ${x.rating===i?'selected':''}>${i} / 5</option>`).join('')}</select></label>
@@ -36,7 +58,7 @@ function render(){
  $('types').innerHTML=types.map(t=>'<option>'+esc(t)+'</option>').join('');
  if(types.includes(prev))$('cuisine').value=prev;
  const q=$('search').value.trim().toLowerCase(),mode=$('filter').value;
- const matches=rows.filter(r=>(!prev||r.cuisine===prev)&&(!$('skip').checked||!r.id.startsWith('9.'))&&[r.name,r.address,r.id,r.meal,r.cuisine].join(' ').toLowerCase().includes(q));
+ const matches=rows.filter(r=>matchesMenu(r,$('service').value,$('diet').value)&&(!prev||r.cuisine===prev)&&(!$('skip').checked||!r.id.startsWith('9.'))&&[r.name,r.address,r.id,r.meal,r.cuisine].join(' ').toLowerCase().includes(q));
  pool=matches.filter(r=>!visit(r.id));
  const visible=matches.filter(r=>!mode||(mode==='new'?!visit(r.id):mode==='done'?visit(r.id):mode==='star'?mine(r.id).star:average(r.id)!==null));
  if(mode==='top')visible.sort((a,b)=>average(b.id)-average(a.id));
@@ -69,7 +91,7 @@ $('vote').onclick=()=>{
  if(state.poll&&!confirm('Replace the current group vote?'))return;
  write('poll',{kind:'poll',round:crypto.randomUUID(),ids:sample(pool,3).map(r=>r.id)}).catch(fail);
 };
-for(const key of ['search','cuisine','filter','skip'])$(key).oninput=()=>{chosen='';render()};
+for(const key of ['search','cuisine','filter','skip','service','diet'])$(key).oninput=()=>{chosen='';render()};
 document.addEventListener('change',e=>{
  const t=e.target,id=t.closest('article')?.dataset.id,f=t.dataset.field;
  if(!id||!f)return;
@@ -91,21 +113,22 @@ $('add').onclick=()=>$('editor').showModal();
 $('cancel').onclick=()=>$('editor').close();
 const norm=s=>s.trim().replace(/\s+/g,' ').toLowerCase();
 function newPlace(input){
- const {name,address,meal}=input;
- if(![name,address,meal,input.cuisine].every(s=>s.trim()))throw Error('Complete all fields.');
+ const {name,address,meal='',service='unknown'}=input;
+ const tags=['red','poultry','sea','veg','vegan','free'].filter(k=>input[k]);
+ if(![name,address,input.cuisine].every(s=>s.trim()))throw Error('Complete all fields.');
  if(rows.some(r=>norm(r.name)===norm(name)&&norm(r.address)===norm(address)))throw Error('Already listed at this address.');
  const match=rows.find(r=>input.fast?r.id.startsWith('9.'):norm(r.cuisine)===norm(input.cuisine));
  const cuisine=match?.cuisine||input.cuisine;
  const group=match?parseInt(match.id):Math.max(26,...rows.map(r=>parseInt(r.id)))+1;
  const id=group+'.'+(1+Math.max(999,...rows.filter(r=>parseInt(r.id)===group).map(r=>Number(r.id.split('.')[1]))));
- return {kind:'place',id,name,address,cuisine,meal};
+ return {kind:'place',id,name,address,cuisine,meal,service,tags};
 }
 $('form').onsubmit=async e=>{
  e.preventDefault();const form=e.target;
  try{
  const item=newPlace(Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,v.trim()])));
  await write('place_'+item.id,item);form.reset();$('editor').close();
- $('search').value=item.id;$('filter').value=$('cuisine').value='';$('skip').checked=false;chosen='';render();
+ $('search').value=item.id;$('filter').value=$('cuisine').value='';$('service').value=$('diet').value='';$('skip').checked=false;chosen='';render();
  }catch(err){fail(err)}
 };
 function enablePages(){
@@ -121,7 +144,7 @@ function enablePages(){
  state=JSON.parse(localStorage.getItem(key)||'{}');
  $('share').onclick=async()=>{
    try{
-    const data=Object.values(state).filter(v=>v.kind==='place'||(v.kind==='visit'&&v.date)).map(v=>v.kind==='place'?[v.id,v.name,v.address,v.cuisine,v.meal]:[v.id,v.date]);
+    const data=Object.values(state).filter(v=>v.kind==='place'||(v.kind==='visit'&&v.date)).map(v=>v.kind==='place'?[v.id,v.name,v.address,v.cuisine,v.meal,v.service||"unknown",(v.tags||[]).join(",")]:[v.id,v.date]);
     const url=location.href.split('#')[0]+'#list='+encodeURIComponent(JSON.stringify(data));
     await navigator.clipboard.writeText(url);
     $('notice').textContent='Copied a snapshot of visits and added places. Anyone with the link can read it. Send a new link after edits.'+(url.length>1900?' This link may exceed Discord’s message limit.':'');
@@ -130,12 +153,14 @@ function enablePages(){
  if(location.hash?.startsWith('#list=')){
   try{
    const incoming=JSON.parse(decodeURIComponent(location.hash.slice(6)));
-   if(!Array.isArray(incoming)||incoming.some(r=>!Array.isArray(r)||![2,5].includes(r.length)||r.some(x=>typeof x!=='string'||x.length>160)||!/^\d{1,6}\.\d{3,8}$/.test(r[0])||(r.length===2?!/^\d{4}-\d{2}-\d{2}$/.test(r[1]):r[0].split('.')[1].length<4)))throw Error();
+   if(!Array.isArray(incoming)||incoming.some(r=>!Array.isArray(r)||![2,5,7].includes(r.length)||r.some(x=>typeof x!=='string'||x.length>160)||!/^\d{1,6}\.\d{3,8}$/.test(r[0])||(r.length===2?!/^\d{4}-\d{2}-\d{2}$/.test(r[1]):r[0].split('.')[1].length<4)))throw Error();
    const next={...state};
-   for(const [id,name,address,cuisine,meal] of incoming.filter(r=>r.length===5)){
+   for(const [id,name,address,cuisine,meal,service="unknown",raw=""] of incoming.filter(r=>r.length>=5)){
+    const tags=raw.split(',').filter(t=>Object.hasOwn(diets,t));
+    if(!Object.hasOwn(services,service))throw Error();
     const k='place_'+id;
     if(next[k]&&(next[k].name!==name||next[k].address!==address))throw Error();
-    next[k]={kind:'place',id,name,address,cuisine,meal};
+    next[k]={kind:'place',id,name,address,cuisine,meal,service,tags};
    }
    for(const [id,date] of incoming.filter(r=>r.length===2)){
     if(!seed.some(r=>r.id===id)&&!next['place_'+id])throw Error();

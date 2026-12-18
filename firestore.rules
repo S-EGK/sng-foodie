@@ -28,8 +28,8 @@ service cloud.firestore {
       allow create: if member() && validPlace(key,request.resource.data);
       function validPlace(k,d) {
         return d.kind=='place' && validId(d.id) && d.id.matches('[0-9]+[.][1-9][0-9]{3,7}')
-          && k=='place_'+d.id && d.keys().hasOnly(['kind','id','name','address','meal','cuisine'])
-          && text(d.name,90) && text(d.address,150) && text(d.meal,90) && text(d.cuisine,55);
+          && k=='place_'+d.id && d.keys().hasOnly(['kind','id','name','address','meal','cuisine','service','tags'])
+          && text(d.name,90) && text(d.address,150) && d.meal is string && d.meal.size()<=90 && d.get('tags',[]) is list && text(d.cuisine,55);
       }
     }
   }
