@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Table Club · Joplin</title><meta name="theme-color" content="#123f35">
+<link rel="stylesheet" href="style.css"></head><body>
+<nav><strong>◒ &nbsp; Table Club</strong><span id="mode">Connecting…</span><button id="account" hidden>Sign in</button></nav>
+<p id="notice" role="status"></p>
+<div id="app" hidden>
+<header><small>JOPLIN &amp; NEARBY</small><h1>Where to tonight?</h1>
+<div id="progress"></div><progress id="meter" value="0" max="231"></progress>
+<section><button id="draw">Surprise me</button><button id="vote">Start a vote</button></section>
+</header>
+<div id="chosen" aria-live="polite"></div><div id="poll"></div>
+<section><h2>Our list</h2><button id="add">＋ Add restaurant</button></section>
+<input id="search" type="search" placeholder="Search a place, town, dish or ID" aria-label="Search">
+<section><select id="cuisine" aria-label="Cuisine"></select><select id="filter" aria-label="Show"><option value="">All visits</option><option value="new">Unvisited</option><option value="done">Visited</option><option value="star">Favorites</option><option value="top">Top rated</option></select></section>
+<section><label><input type="checkbox" id="skip"> Skip fast food</label><span id="total"></span></section>
+<p>Draws use the search, cuisine and fast food filters. Only unvisited spots qualify. Check menus and seating before you go.</p>
+<main id="cards"></main>
+</div>
+<dialog id="editor"><form id="form">
+<h2>Add a restaurant</h2>
+<label>Name<input required maxlength="90" name="name"></label>
+<label>Street address and town<input required maxlength="150" name="address"></label>
+<label>Cuisine or new category<input required maxlength="55" name="cuisine" list="types"></label><datalist id="types"></datalist>
+<label>Meal without red meat<input required maxlength="90" name="meal"></label>
+<label><input type="checkbox" required> Has sit-down seating</label>
+<label><input type="checkbox" name="fast"> Fast food</label>
+<section><button type="button" id="cancel">Cancel</button><button>Save place</button></section>
+</form></dialog>
+<script src="data.js"></script><script src="app.js"></script></body></html>

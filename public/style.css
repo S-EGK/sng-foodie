@@ -1,0 +1,26 @@
+:root{color-scheme:light dark;--bg:#f5f3eb;--card:#fffefa;--ink:#123f35;--line:#d6ddd3;--sub:#526660;--accent:#ffcb73}
+@media(prefers-color-scheme:dark){:root{--bg:#101b19;--card:#1b302b;--ink:#ebfff5;--line:#39534e;--sub:#b2ccc3}}
+*{box-sizing:border-box}
+body{max-width:950px;padding:16px;margin:auto;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui;overflow-wrap:anywhere}
+section,nav,label{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between;margin:12px 0}
+label{justify-content:start;margin:5px 0}strong{font:bold 24px Georgia}nav span{margin-left:auto}
+p,span,aside{color:var(--sub);font-size:14px}
+header{background:radial-gradient(circle at 92% 0%,#286b58,transparent 52%),#103f35;color:#fff9e8;border-radius:24px;padding:clamp(20px,4vw,40px)}
+h1,h2,h3{font-family:Georgia,serif;margin:6px 0;line-height:1.12}
+h1{font-size:clamp(34px,6vw,58px);letter-spacing:-1px;margin-bottom:20px}
+h2{font-size:28px}h3{font-size:23px}
+small{letter-spacing:2px;color:var(--accent);font-weight:bold}
+progress{width:100%;accent-color:var(--accent);height:10px}
+input,button,select{font:inherit;max-width:100%;min-width:0;padding:11px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+input:not([type=checkbox]){width:100%}input[type=checkbox]{width:22px;height:22px;accent-color:#138264}
+button,select,summary{cursor:pointer}button{font-weight:650}button:hover{border-color:#d69026}button:disabled{opacity:.55;cursor:default}
+#draw,#add,form button:last-child{background:var(--accent);color:#163d32;border-color:transparent}
+#draw{flex:2}#vote,#filter{flex:1}#cuisine{flex:2}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr));gap:12px}
+article,dialog{border:1px solid var(--line);border-radius:18px;background:var(--card);padding:18px;color:var(--ink);min-width:0}
+article section:last-child{margin-bottom:0}article b{font-size:13px;color:var(--sub)}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:3px}
+dialog{width:min(440px,94%)}dialog::backdrop{background:#051a17aa}
+#chosen article,#poll article{margin-top:12px;border:2px solid #d59833}
+#poll button{width:100%;text-align:left;margin-top:6px}
+#notice{white-space:pre-line}

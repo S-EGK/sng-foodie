@@ -1,0 +1,5 @@
+.firebase/
+.firebaserc
+.env*
+*debug.log
+node_modules/
